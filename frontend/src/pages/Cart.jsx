@@ -1,3 +1,4 @@
+
 import { useEffect, useState } from "react";
 import {
   getCart,
@@ -13,8 +14,26 @@ function Cart() {
   const token = localStorage.getItem("token");
 
   useEffect(() => {
-    fetchCart();
-  }, []);
+    let active = true;
+
+    const loadCart = async () => {
+      try {
+        const data = await getCart(token);
+
+        if (active) {
+          setCart(data);
+        }
+      } catch (error) {
+        console.log(error);
+      }
+    };
+
+    loadCart();
+
+    return () => {
+      active = false;
+    };
+  }, [token]);
 
   const fetchCart = async () => {
     try {
@@ -69,7 +88,6 @@ function Cart() {
 
   return (
     <div className="cart-page">
-
       <h1>My Cart</h1>
 
       {cart.items.length === 0 ? (
@@ -80,10 +98,8 @@ function Cart() {
       ) : (
         <>
           <div className="cart-container">
-
             {cart.items.map((item) => (
               <div className="cart-item" key={item.menuItem._id}>
-
                 {/* FOOD IMAGE */}
                 <img
                   src={`/images/${item.menuItem.image}`}
@@ -93,19 +109,15 @@ function Cart() {
 
                 {/* ITEM DETAILS */}
                 <div className="cart-item-details">
-
                   <h3>{item.menuItem.name}</h3>
 
                   <p className="cart-price">
                     Rs. {item.menuItem.price}
                   </p>
 
-                  <p>
-                    Quantity: {item.quantity}
-                  </p>
+                  <p>Quantity: {item.quantity}</p>
 
                   <div className="quantity-controls">
-
                     <button
                       onClick={() =>
                         handleUpdate(
@@ -130,7 +142,6 @@ function Cart() {
                     >
                       +
                     </button>
-
                   </div>
 
                   <button
@@ -141,11 +152,9 @@ function Cart() {
                   >
                     Remove
                   </button>
-
                 </div>
               </div>
             ))}
-
           </div>
 
           <button
