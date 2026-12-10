@@ -1,3 +1,4 @@
+
 import { useEffect, useState } from "react";
 import { getProfile } from "../services/authAPI";
 
@@ -7,17 +8,26 @@ function Profile() {
   const token = localStorage.getItem("token");
 
   useEffect(() => {
-    fetchProfile();
-  }, []);
+    let active = true;
 
-  const fetchProfile = async () => {
-    try {
-      const data = await getProfile(token);
-      setUser(data);
-    } catch (error) {
-      console.log(error);
-    }
-  };
+    const loadProfile = async () => {
+      try {
+        const data = await getProfile(token);
+
+        if (active) {
+          setUser(data);
+        }
+      } catch (error) {
+        console.log(error);
+      }
+    };
+
+    loadProfile();
+
+    return () => {
+      active = false;
+    };
+  }, [token]);
 
   if (!user) {
     return <h2>Loading...</h2>;
