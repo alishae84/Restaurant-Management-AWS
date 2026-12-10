@@ -1,3 +1,4 @@
+
 import { useEffect, useState } from "react";
 import axios from "axios";
 
@@ -16,13 +17,9 @@ function ManageCategories() {
 
   const token = localStorage.getItem("token");
 
-  // ==============================
-  // Get All Categories
-  // ==============================
   const fetchCategories = async () => {
     try {
       const response = await axios.get(API_URL);
-
       setCategories(response.data.categories);
     } catch (error) {
       console.log("Error fetching categories:", error);
@@ -30,12 +27,23 @@ function ManageCategories() {
   };
 
   useEffect(() => {
-    fetchCategories();
+    let active = true;
+
+    axios.get(API_URL)
+      .then((response) => {
+        if (active) {
+          setCategories(response.data.categories);
+        }
+      })
+      .catch((error) => {
+        console.log("Error fetching categories:", error);
+      });
+
+    return () => {
+      active = false;
+    };
   }, []);
 
-  // ==============================
-  // Handle Input
-  // ==============================
   const handleChange = (e) => {
     setFormData({
       ...formData,
@@ -43,42 +51,28 @@ function ManageCategories() {
     });
   };
 
-  // ==============================
-  // Add / Update Category
-  // ==============================
   const handleSubmit = async (e) => {
     e.preventDefault();
 
     try {
       if (editingId) {
-        // UPDATE
-        await axios.put(
-          `${API_URL}/${editingId}`,
-          formData,
-          {
-            headers: {
-              Authorization: `Bearer ${token}`,
-            },
-          }
-        );
+        await axios.put(`${API_URL}/${editingId}`, formData, {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        });
 
         alert("Category updated successfully!");
       } else {
-        // ADD
-        await axios.post(
-          API_URL,
-          formData,
-          {
-            headers: {
-              Authorization: `Bearer ${token}`,
-            },
-          }
-        );
+        await axios.post(API_URL, formData, {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        });
 
         alert("Category added successfully!");
       }
 
-      // Clear form
       setFormData({
         name: "",
         description: "",
@@ -86,22 +80,13 @@ function ManageCategories() {
       });
 
       setEditingId(null);
-
-      // Reload categories
       fetchCategories();
     } catch (error) {
       console.log("Error:", error);
-
-      alert(
-        error.response?.data?.message ||
-          "Something went wrong"
-      );
+      alert(error.response?.data?.message || "Something went wrong");
     }
   };
 
-  // ==============================
-  // Edit Category
-  // ==============================
   const handleEdit = (category) => {
     setEditingId(category._id);
 
@@ -112,17 +97,12 @@ function ManageCategories() {
     });
   };
 
-  // ==============================
-  // Delete Category
-  // ==============================
   const handleDelete = async (id) => {
     const confirmDelete = window.confirm(
       "Are you sure you want to delete this category?"
     );
 
-    if (!confirmDelete) {
-      return;
-    }
+    if (!confirmDelete) return;
 
     try {
       await axios.delete(`${API_URL}/${id}`, {
@@ -132,21 +112,13 @@ function ManageCategories() {
       });
 
       alert("Category deleted successfully!");
-
       fetchCategories();
     } catch (error) {
       console.log("Delete error:", error);
-
-      alert(
-        error.response?.data?.message ||
-          "Failed to delete category"
-      );
+      alert(error.response?.data?.message || "Failed to delete category");
     }
   };
 
-  // ==============================
-  // Cancel Edit
-  // ==============================
   const cancelEdit = () => {
     setEditingId(null);
 
@@ -161,15 +133,7 @@ function ManageCategories() {
     <div>
       <h1>Manage Categories</h1>
 
-      {/* ==============================
-          ADD / EDIT FORM
-      ============================== */}
-
-      <h2>
-        {editingId
-          ? "Edit Category"
-          : "Add New Category"}
-      </h2>
+      <h2>{editingId ? "Edit Category" : "Add New Category"}</h2>
 
       <form onSubmit={handleSubmit}>
         <div>
@@ -211,26 +175,17 @@ function ManageCategories() {
         <br />
 
         <button type="submit">
-          {editingId
-            ? "Update Category"
-            : "Add Category"}
+          {editingId ? "Update Category" : "Add Category"}
         </button>
 
         {editingId && (
-          <button
-            type="button"
-            onClick={cancelEdit}
-          >
+          <button type="button" onClick={cancelEdit}>
             Cancel
           </button>
         )}
       </form>
 
       <hr />
-
-      {/* ==============================
-          CATEGORY LIST
-      ============================== */}
 
       <h2>All Categories</h2>
 
@@ -240,7 +195,6 @@ function ManageCategories() {
         categories.map((category) => (
           <div key={category._id}>
             <h3>{category.name}</h3>
-
             <p>{category.description}</p>
 
             {category.image && (
@@ -254,17 +208,11 @@ function ManageCategories() {
             <br />
             <br />
 
-            <button
-              onClick={() => handleEdit(category)}
-            >
+            <button onClick={() => handleEdit(category)}>
               Edit
             </button>
 
-            <button
-              onClick={() =>
-                handleDelete(category._id)
-              }
-            >
+            <button onClick={() => handleDelete(category._id)}>
               Delete
             </button>
 
