@@ -1,3 +1,4 @@
+
 import { useEffect, useState } from "react";
 import axios from "axios";
 import "./ManageMenu.css";
@@ -25,9 +26,7 @@ function ManageMenu() {
   const fetchMenuItems = async () => {
     try {
       const response = await axios.get(API_URL);
-
       console.log("ADMIN MENU:", response.data);
-
       setMenuItems(response.data.menuItems);
     } catch (error) {
       console.error("Error loading menu:", error);
@@ -36,8 +35,31 @@ function ManageMenu() {
     }
   };
 
+  // LOAD MENU ITEMS
   useEffect(() => {
-    fetchMenuItems();
+    let active = true;
+
+    const loadMenuItems = async () => {
+      try {
+        const response = await axios.get(API_URL);
+
+        if (active) {
+          setMenuItems(response.data.menuItems);
+        }
+      } catch (error) {
+        console.error("Error loading menu:", error);
+      } finally {
+        if (active) {
+          setLoading(false);
+        }
+      }
+    };
+
+    loadMenuItems();
+
+    return () => {
+      active = false;
+    };
   }, []);
 
   // HANDLE INPUT
@@ -193,7 +215,6 @@ function ManageMenu() {
         </div>
       </div>
 
-
       {/* ADD / EDIT FORM */}
       <div className="menu-form-card">
 
@@ -213,7 +234,6 @@ function ManageMenu() {
           </div>
         </div>
 
-
         <form onSubmit={handleSubmit}>
 
           <div className="form-grid">
@@ -231,7 +251,6 @@ function ManageMenu() {
                 required
               />
             </div>
-
 
             {/* PRICE */}
             <div className="form-group">
@@ -251,7 +270,6 @@ function ManageMenu() {
               </div>
             </div>
 
-
             {/* DESCRIPTION */}
             <div className="form-group full-width">
               <label>Description</label>
@@ -265,7 +283,6 @@ function ManageMenu() {
               />
             </div>
 
-
             {/* IMAGE */}
             <div className="form-group">
               <label>Image URL</label>
@@ -278,7 +295,6 @@ function ManageMenu() {
                 onChange={handleChange}
               />
             </div>
-
 
             {/* CATEGORY */}
             <div className="form-group">
@@ -296,7 +312,6 @@ function ManageMenu() {
 
           </div>
 
-
           {/* IMAGE PREVIEW */}
           {formData.image && (
             <div className="image-preview">
@@ -311,7 +326,6 @@ function ManageMenu() {
               />
             </div>
           )}
-
 
           {/* AVAILABLE */}
           <label className="availability">
@@ -331,7 +345,6 @@ function ManageMenu() {
               </small>
             </div>
           </label>
-
 
           {/* BUTTONS */}
           <div className="form-buttons">
@@ -361,7 +374,6 @@ function ManageMenu() {
 
       </div>
 
-
       {/* MENU ITEMS */}
       <div className="menu-list-section">
 
@@ -373,7 +385,6 @@ function ManageMenu() {
             </p>
           </div>
         </div>
-
 
         {menuItems.length === 0 ? (
 
@@ -399,16 +410,15 @@ function ManageMenu() {
               >
 
                 {/* FOOD IMAGE */}
-
                 <div className="menu-image-container">
 
                   <img
-  src={`http://localhost:5000/${item.image}`}
-  alt={item.name}
-  onError={(e) => {
-    console.log("Image failed:", item.image);
-  }}
-/>
+                    src={`http://localhost:5000/${item.image}`}
+                    alt={item.name}
+                    onError={() => {
+                      console.log("Image failed:", item.image);
+                    }}
+                  />
 
                   <span
                     className={
@@ -424,9 +434,7 @@ function ManageMenu() {
 
                 </div>
 
-
                 {/* DETAILS */}
-
                 <div className="menu-item-details">
 
                   <div className="menu-item-title">
@@ -450,25 +458,19 @@ function ManageMenu() {
                       "No category"}
                   </div>
 
-
                   {/* ACTIONS */}
-
                   <div className="menu-actions">
 
                     <button
                       className="edit-button"
-                      onClick={() =>
-                        handleEdit(item)
-                      }
+                      onClick={() => handleEdit(item)}
                     >
                       ✏️ Edit
                     </button>
 
                     <button
                       className="delete-button"
-                      onClick={() =>
-                        handleDelete(item._id)
-                      }
+                      onClick={() => handleDelete(item._id)}
                     >
                       🗑️ Delete
                     </button>
@@ -492,4 +494,3 @@ function ManageMenu() {
 }
 
 export default ManageMenu;
-
