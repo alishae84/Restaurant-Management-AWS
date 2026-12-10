@@ -1,3 +1,4 @@
+
 import { useEffect, useState } from "react";
 import { getMenuItems } from "../services/menuAPI";
 import { addToCart } from "../services/cartAPI";
@@ -8,22 +9,30 @@ function Menu() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    fetchMenu();
-  }, []);
+    let active = true;
 
-  const fetchMenu = async () => {
-    try {
-      const data = await getMenuItems();
+    const loadMenu = async () => {
+      try {
+        const data = await getMenuItems();
 
-      if (data.success && Array.isArray(data.menuItems)) {
-        setMenu(data.menuItems);
+        if (active && data.success && Array.isArray(data.menuItems)) {
+          setMenu(data.menuItems);
+        }
+      } catch (error) {
+        console.log("Error fetching menu:", error);
+      } finally {
+        if (active) {
+          setLoading(false);
+        }
       }
-    } catch (error) {
-      console.log("Error fetching menu:", error);
-    } finally {
-      setLoading(false);
-    }
-  };
+    };
+
+    loadMenu();
+
+    return () => {
+      active = false;
+    };
+  }, []);
 
   // ADD TO CART
   const handleAddToCart = async (menuItemId) => {
