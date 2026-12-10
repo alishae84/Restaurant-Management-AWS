@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import axios from "axios";
 import "./ManageMenu.css";
 
-const API_URL = "http://localhost:5000/api/menu";
+const API_URL = "http://13.236.80.166:5000/api/menu";
 
 function ManageMenu() {
   const [menuItems, setMenuItems] = useState([]);
@@ -413,7 +413,7 @@ function ManageMenu() {
                 <div className="menu-image-container">
 
                   <img
-                    src={`http://localhost:5000/${item.image}`}
+                    src={`http://13.236.80.166:5000/${item.image}`}
                     alt={item.name}
                     onError={() => {
                       console.log("Image failed:", item.image);

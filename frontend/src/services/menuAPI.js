@@ -1,6 +1,6 @@
 import axios from "axios";
 
-const API_URL = "http://localhost:5000/api/menu";
+const API_URL = "http://13.236.80.166:5000/api/menu";
 
 export const getMenuItems = async () => {
   const response = await axios.get(API_URL);

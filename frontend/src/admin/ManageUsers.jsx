@@ -2,7 +2,7 @@
 import { useEffect, useState } from "react";
 import axios from "axios";
 
-const API_URL = "http://localhost:5000/api/users";
+const API_URL = "http://13.236.80.166:5000/api/users";
 
 function ManageUsers() {
   const [users, setUsers] = useState([]);

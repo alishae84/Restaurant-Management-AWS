@@ -2,7 +2,7 @@
 import { useEffect, useState } from "react";
 import axios from "axios";
 
-const API_URL = "http://localhost:5000/api/orders";
+const API_URL = "http://13.236.80.166:5000/api/orders";
 
 function ManageOrders() {
   const [orders, setOrders] = useState([]);
