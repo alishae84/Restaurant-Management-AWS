@@ -1,3 +1,4 @@
+
 import { useEffect, useState } from "react";
 import { getCategories } from "../services/categoryAPI";
 import "./Categories.css";
@@ -6,21 +7,29 @@ function Categories() {
   const [categories, setCategories] = useState([]);
 
   useEffect(() => {
-    fetchCategories();
+    let active = true;
+
+    const loadCategories = async () => {
+      try {
+        const data = await getCategories();
+
+        console.log(data);
+        console.log(data.categories);
+
+        if (active) {
+          setCategories(data.categories);
+        }
+      } catch (error) {
+        console.log(error);
+      }
+    };
+
+    loadCategories();
+
+    return () => {
+      active = false;
+    };
   }, []);
-
-  const fetchCategories = async () => {
-    try {
-      const data = await getCategories();
-
-      console.log(data);
-      console.log(data.categories);
-
-      setCategories(data.categories);
-    } catch (error) {
-      console.log(error);
-    }
-  };
 
   return (
     <div className="categories-page">
