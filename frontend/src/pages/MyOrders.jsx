@@ -1,3 +1,4 @@
+
 import { useEffect, useState } from "react";
 import { getMyOrders } from "../services/orderAPI";
 
@@ -7,17 +8,26 @@ function MyOrders() {
   const token = localStorage.getItem("token");
 
   useEffect(() => {
-    fetchOrders();
-  }, []);
+    let active = true;
 
-  const fetchOrders = async () => {
-    try {
-      const data = await getMyOrders(token);
-      setOrders(data.orders);
-    } catch (error) {
-      console.log(error);
-    }
-  };
+    const loadOrders = async () => {
+      try {
+        const data = await getMyOrders(token);
+
+        if (active) {
+          setOrders(data.orders);
+        }
+      } catch (error) {
+        console.log(error);
+      }
+    };
+
+    loadOrders();
+
+    return () => {
+      active = false;
+    };
+  }, [token]);
 
   return (
     <div>
