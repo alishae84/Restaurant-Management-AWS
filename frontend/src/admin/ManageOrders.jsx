@@ -1,3 +1,4 @@
+
 import { useEffect, useState } from "react";
 import axios from "axios";
 
@@ -26,9 +27,36 @@ function ManageOrders() {
     }
   };
 
+  // ==============================
+  // Load Orders
+  // ==============================
   useEffect(() => {
-    fetchOrders();
-  }, []);
+    let active = true;
+
+    const loadOrders = async () => {
+      try {
+        const response = await axios.get(API_URL, {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        });
+
+        console.log("ALL ORDERS:", response.data);
+
+        if (active) {
+          setOrders(response.data.orders);
+        }
+      } catch (error) {
+        console.log("Error fetching orders:", error);
+      }
+    };
+
+    loadOrders();
+
+    return () => {
+      active = false;
+    };
+  }, [token]);
 
   // ==============================
   // Update Order Status
