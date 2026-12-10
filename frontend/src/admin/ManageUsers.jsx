@@ -1,3 +1,4 @@
+
 import { useEffect, useState } from "react";
 import axios from "axios";
 
@@ -27,9 +28,36 @@ function ManageUsers() {
     }
   };
 
+  // ==============================
+  // Load Users
+  // ==============================
   useEffect(() => {
-    fetchUsers();
-  }, []);
+    let active = true;
+
+    const loadUsers = async () => {
+      try {
+        const response = await axios.get(API_URL, {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        });
+
+        console.log("ALL USERS:", response.data);
+
+        if (active) {
+          setUsers(response.data.users);
+        }
+      } catch (error) {
+        console.log("Error fetching users:", error);
+      }
+    };
+
+    loadUsers();
+
+    return () => {
+      active = false;
+    };
+  }, [token]);
 
   // ==============================
   // Change User Role
