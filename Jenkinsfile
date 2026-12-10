@@ -12,5 +12,15 @@ pipeline {
                 '''
             }
         }
+
+        stage('Code Build') {
+            steps {
+                sh '''
+                    cd frontend
+                    npm install
+                    npm run build
+                '''
+            }
+        }
     }
 }
